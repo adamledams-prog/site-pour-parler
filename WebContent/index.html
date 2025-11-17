@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat entre Amis</title>
+    <style>
+        body {
+            background-color: red;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .zone-nom {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            align-items: flex-start;
+        }
+        
+        .zone-chercher {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            align-items: flex-end;
+        }
+        
+        .centre {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        
+        .btn-ami, .btn-nom {
+            background-color: white;
+            color: red;
+            padding: 20px 40px;
+            font-size: 24px;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-ami:hover, .btn-nom:hover {
+            background-color: #f0f0f0;
+            transform: scale(1.1);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.4);
+        }
+        
+        .btn-ami:active, .btn-nom:active {
+            transform: scale(0.95);
+        }
+        
+        .btn-chercher, .btn-qrcode {
+            background-color: white;
+            color: red;
+            padding: 15px 30px;
+            font-size: 18px;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-chercher:hover, .btn-qrcode:hover {
+            background-color: #f0f0f0;
+            transform: scale(1.05);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.4);
+        }
+        
+        .btn-chercher:active, .btn-qrcode:active {
+            transform: scale(0.95);
+        }
+        
+        .options-chercher {
+            display: none;
+            flex-direction: column;
+            gap: 10px;
+            align-items: flex-end;
+        }
+        
+        .btn-option {
+            background-color: white;
+            color: red;
+            padding: 12px 25px;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-option:hover {
+            background-color: #f0f0f0;
+            transform: scale(1.05);
+        }
+        
+        .input-nom, .input-mdp {
+            display: none;
+            padding: 10px 20px;
+            font-size: 18px;
+            border: 3px solid white;
+            border-radius: 10px;
+            background-color: white;
+            color: red;
+            outline: none;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+            width: 250px;
+        }
+        
+        .input-nom::placeholder, .input-mdp::placeholder {
+            color: #ff8888;
+        }
+        
+        .btn-enregistrer {
+            display: none;
+            background-color: white;
+            color: red;
+            padding: 10px 25px;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-enregistrer:hover {
+            background-color: #f0f0f0;
+            transform: scale(1.1);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.4);
+        }
+        
+        .btn-enregistrer:active {
+            transform: scale(0.95);
+        }
+        
+        .nom-affiche {
+            display: none;
+            background-color: white;
+            color: red;
+            padding: 15px 25px;
+            font-size: 20px;
+            font-weight: bold;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+            cursor: pointer;
+        }
+        
+        .nom-affiche:hover {
+            background-color: #f0f0f0;
+        }
+        
+        .btn-connexion {
+            display: none;
+            background-color: white;
+            color: red;
+            padding: 10px 25px;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-connexion:hover {
+            background-color: #f0f0f0;
+            transform: scale(1.05);
+        }
+        
+        .qrcode-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .qrcode-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+        
+        .qrcode-content h2 {
+            color: red;
+            margin-bottom: 20px;
+        }
+        
+        .btn-fermer {
+            margin-top: 20px;
+            background-color: red;
+            color: white;
+            padding: 10px 30px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 16px;
+        }
+        
+        .btn-fermer:hover {
+            background-color: #cc0000;
+        }
+        
+        .search-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .search-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            min-width: 400px;
+        }
+        
+        .search-content h2 {
+            color: red;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .input-search {
+            width: 100%;
+            padding: 15px;
+            font-size: 18px;
+            border: 3px solid red;
+            border-radius: 10px;
+            outline: none;
+            box-sizing: border-box;
+            margin-bottom: 15px;
+        }
+        
+        .input-search:focus {
+            border-color: #cc0000;
+        }
+        
+        .btn-rechercher {
+            width: 100%;
+            background-color: red;
+            color: white;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+        
+        .btn-rechercher:hover {
+            background-color: #cc0000;
+        }
+        
+        .search-results {
+            margin-top: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .result-item {
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .btn-ajouter {
+            background-color: red;
+            color: white;
+            padding: 8px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .btn-ajouter:hover {
+            background-color: #cc0000;
+        }
+        
+        .btn-invitations {
+            background-color: white;
+            color: red;
+            padding: 15px 30px;
+            font-size: 18px;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .btn-invitations:hover {
+            background-color: #f0f0f0;
+            transform: scale(1.05);
+        }
+        
+        .btn-conversations {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: white;
+            color: red;
+            padding: 15px 40px;
+            font-size: 20px;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-conversations:hover {
+            background-color: #f0f0f0;
+            transform: translateX(-50%) scale(1.05);
+        }
+        
+        .conversations-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .conversations-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            min-width: 500px;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .conversations-content h2 {
+            color: red;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .ami-item {
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        
+        .ami-item:hover {
+            background-color: #e9ecef;
+        }
+        
+        .ami-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn-renommer {
+            background-color: #ffc107;
+            color: white;
+            padding: 6px 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        
+        .btn-renommer:hover {
+            background-color: #e0a800;
+        }
+        
+        .btn-supprimer-ami {
+            background-color: #dc3545;
+            color: white;
+            padding: 6px 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        
+        .btn-supprimer-ami:hover {
+            background-color: #c82333;
+        }
+        
+        .ami-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .ami-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: red;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        .badge-notif {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background-color: #ff0000;
+            color: white;
+            border-radius: 50%;
+            padding: 4px 8px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        
+        .invitations-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .invitations-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            min-width: 400px;
+            max-width: 500px;
+        }
+        
+        .invitations-content h2 {
+            color: red;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .invitation-item {
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .invitation-item p {
+            margin: 0 0 10px 0;
+            color: #333;
+        }
+        
+        .invitation-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn-accepter {
+            flex: 1;
+            background-color: #28a745;
+            color: white;
+            padding: 8px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .btn-accepter:hover {
+            background-color: #218838;
+        }
+        
+        .btn-refuser {
+            flex: 1;
+            background-color: #dc3545;
+            color: white;
+            padding: 8px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .btn-refuser:hover {
+            background-color: #c82333;
+        }
+    </style>
+</head>
+<body>
+    <button class="btn-conversations" id="btnConversations" onclick="afficherConversations()" style="display: none;">
+        💬 Conversations
+    </button>
+    
+    <div class="zone-nom">
+        <button class="btn-nom" id="btnNom" onclick="afficherInput()">Créer un compte</button>
+        <input type="text" id="inputNom" class="input-nom" placeholder="Entrez votre nom...">
+        <input type="password" id="inputMdp" class="input-mdp" placeholder="Mot de passe...">
+        <button class="btn-enregistrer" id="btnEnregistrer" onclick="enregistrerNom()">Enregistrer</button>
+        <button class="btn-connexion" id="btnConnexion" onclick="afficherConnexion()">J'ai déjà un compte</button>
+        <div class="nom-affiche" id="nomAffiche"></div>
+        <button class="btn-renommer" id="btnRenommer" onclick="renommerProfil()">✏️ Renommer</button>
+        <button class="btn-renommer" id="btnDeconnexion" onclick="deconnecter()" style="background-color: #dc3545; color: white;">🚪 Déconnexion</button>
+    </div>
+    
+    <div class="zone-chercher">
+        <button class="btn-chercher" onclick="afficherOptions()">Chercher un ami</button>
+        <div class="options-chercher" id="optionsChercher">
+            <button class="btn-option" onclick="alert('QR Code scanner - À venir')">QR Code</button>
+            <button class="btn-option" onclick="afficherRecherchePseudo()">Pseudo</button>
+        </div>
+        <button class="btn-qrcode" onclick="afficherQRCode()">Mon QR Code</button>
+        <button class="btn-invitations" onclick="afficherInvitations()">
+            Invitations
+            <span class="badge-notif" id="badgeInvitations" style="display: none;">0</span>
+        </button>
+    </div>
+    
+    <!-- Modal Recherche Pseudo -->
+    <div class="search-modal" id="searchModal" onclick="fermerRecherche()">
+        <div class="search-content" onclick="event.stopPropagation()">
+            <h2>🔍 Rechercher un ami</h2>
+            <input type="text" id="inputSearch" class="input-search" placeholder="Entrez le pseudo...">
+            <button class="btn-rechercher" onclick="rechercherAmi()">Rechercher</button>
+            <div class="search-results" id="searchResults"></div>
+            <button class="btn-fermer" onclick="fermerRecherche()">Fermer</button>
+        </div>
+    </div>
+    
+    <!-- Modal Invitations -->
+    <div class="invitations-modal" id="invitationsModal" onclick="fermerInvitations()">
+        <div class="invitations-content" onclick="event.stopPropagation()">
+            <h2>📬 Invitations</h2>
+            <div id="invitationsList"></div>
+            <button class="btn-fermer" onclick="fermerInvitations()">Fermer</button>
+        </div>
+    </div>
+    
+    <!-- Modal Conversations -->
+    <div class="conversations-modal" id="conversationsModal" onclick="fermerConversations()">
+        <div class="conversations-content" onclick="event.stopPropagation()">
+            <h2>💬 Mes Amis</h2>
+            <div id="amisList"></div>
+            <button class="btn-fermer" onclick="fermerConversations()">Fermer</button>
+        </div>
+    </div>
+    
+    <!-- Modal QR Code -->
+    <div class="qrcode-modal" id="qrcodeModal" onclick="fermerQRCode()">
+        <div class="qrcode-content" onclick="event.stopPropagation()">
+            <h2>Mon QR Code</h2>
+            <div id="qrcodeContainer"></div>
+            <p id="userInfo" style="color: red; font-weight: bold; margin-top: 15px;"></p>
+            <button class="btn-fermer" onclick="fermerQRCode()">Fermer</button>
+        </div>
+    </div>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script>
+        let userId = null;
+        let isConnecting = false;
+        
+        // Vérifier si l'utilisateur est déjà connecté au chargement de la page
+        window.onload = function() {
+            const savedData = localStorage.getItem('userProfile');
+            if (savedData) {
+                const profile = JSON.parse(savedData);
+                restaurerProfile(profile);
+                mettreAJourBadgeInvitations();
+            } else {
+                // Afficher le bouton de connexion par défaut
+                document.getElementById('btnConnexion').style.display = 'block';
+            }
+        };
+        
+        function afficherInput() {
+            const input = document.getElementById('inputNom');
+            const inputMdp = document.getElementById('inputMdp');
+            const btnEnregistrer = document.getElementById('btnEnregistrer');
+            const btnConnexion = document.getElementById('btnConnexion');
+            
+            if (input.style.display === 'none' || input.style.display === '') {
+                input.style.display = 'block';
+                inputMdp.style.display = 'block';
+                btnEnregistrer.style.display = 'block';
+                btnConnexion.style.display = 'none';
+                isConnecting = false;
+                document.getElementById('btnNom').textContent = 'Créer un compte';
+                input.placeholder = 'Entrez votre nom...';
+                inputMdp.placeholder = 'Mot de passe...';
+                input.focus();
+            } else {
+                input.style.display = 'none';
+                inputMdp.style.display = 'none';
+                btnEnregistrer.style.display = 'none';
+                btnConnexion.style.display = 'block';
+            }
+        }
+        
+        function afficherConnexion() {
+            const input = document.getElementById('inputNom');
+            const inputMdp = document.getElementById('inputMdp');
+            const btnEnregistrer = document.getElementById('btnEnregistrer');
+            const btnConnexion = document.getElementById('btnConnexion');
+            
+            input.style.display = 'block';
+            inputMdp.style.display = 'block';
+            btnEnregistrer.style.display = 'block';
+            btnConnexion.style.display = 'none';
+            isConnecting = true;
+            document.getElementById('btnNom').textContent = 'Connexion';
+            input.placeholder = 'Votre nom...';
+            inputMdp.placeholder = 'Votre mot de passe...';
+            btnEnregistrer.textContent = 'Se connecter';
+            input.focus();
+        }
+        
+        function enregistrerNom() {
+            const input = document.getElementById('inputNom');
+            const inputMdp = document.getElementById('inputMdp');
+            const nom = input.value.trim();
+            const mdp = inputMdp.value.trim();
+            
+            if (!nom || !mdp) {
+                alert('Veuillez remplir tous les champs !');
+                return;
+            }
+            
+            if (isConnecting) {
+                // Mode connexion - vérifier les identifiants
+                const allProfiles = JSON.parse(localStorage.getItem('allProfiles') || '{}');
+                const key = nom + '|' + mdp;
+                
+                if (allProfiles[key]) {
+                    // Connexion réussie
+                    const profile = allProfiles[key];
+                    localStorage.setItem('userProfile', JSON.stringify(profile));
+                    restaurerProfile(profile);
+                    alert('Connexion réussie ! Bienvenue ' + nom);
+                } else {
+                    alert('Nom ou mot de passe incorrect !');
+                }
+            } else {
+                // Mode création de compte
+                const allProfiles = JSON.parse(localStorage.getItem('allProfiles') || '{}');
+                const key = nom + '|' + mdp;
+                
+                if (allProfiles[key]) {
+                    alert('Ce compte existe déjà ! Utilisez "J\'ai déjà un compte" pour vous connecter.');
+                    return;
+                }
+                
+                // Générer un ID unique pour l'utilisateur
+                userId = 'USER_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+                
+                // Créer le profil
+                const profile = {
+                    userId: userId,
+                    nom: nom,
+                    amis: [],
+                    createdAt: new Date().toISOString()
+                };
+                
+                // Sauvegarder dans tous les profils
+                allProfiles[key] = profile;
+                localStorage.setItem('allProfiles', JSON.stringify(allProfiles));
+                
+                // Sauvegarder comme profil actuel
+                localStorage.setItem('userProfile', JSON.stringify(profile));
+                
+                // Afficher le profil
+                afficherProfile(nom);
+                alert('Compte créé avec succès !');
+            }
+            
+            // Réinitialiser les champs
+            input.value = '';
+            inputMdp.value = '';
+        }
+        
+        function afficherProfile(nom) {
+            // Cacher les éléments de saisie
+            document.getElementById('btnNom').style.display = 'none';
+            document.getElementById('inputNom').style.display = 'none';
+            document.getElementById('inputMdp').style.display = 'none';
+            document.getElementById('btnEnregistrer').style.display = 'none';
+            document.getElementById('btnConnexion').style.display = 'none';
+            
+            // Afficher le nom et les boutons
+            const nomAffiche = document.getElementById('nomAffiche');
+            nomAffiche.textContent = '👤 ' + nom;
+            nomAffiche.style.display = 'block';
+            document.getElementById('btnRenommer').style.display = 'block';
+            document.getElementById('btnDeconnexion').style.display = 'block';
+            
+            // Afficher le bouton conversations
+            document.getElementById('btnConversations').style.display = 'block';
+            
+            // Réinitialiser les formulaires
+            document.getElementById('btnEnregistrer').textContent = 'Enregistrer';
+            document.getElementById('btnNom').textContent = 'Créer un compte';
+        }
+        
+        function restaurerProfile(profile) {
+            userId = profile.userId;
+            afficherProfile(profile.nom);
+            mettreAJourBadgeInvitations();
+        }
+        
+        function deconnecter() {
+            if (confirm('Voulez-vous vous déconnecter ?')) {
+                localStorage.removeItem('userProfile');
+                userId = null;
+                
+                // Réafficher les boutons de connexion
+                document.getElementById('nomAffiche').style.display = 'none';
+                document.getElementById('btnRenommer').style.display = 'none';
+                document.getElementById('btnDeconnexion').style.display = 'none';
+                document.getElementById('btnNom').style.display = 'block';
+                document.getElementById('btnConnexion').style.display = 'block';
+                document.getElementById('btnConversations').style.display = 'none';
+                
+                alert('Déconnexion réussie !');
+            }
+        }
+        
+        function renommerProfil() {
+            const nouveauNom = prompt('Entrez votre nouveau nom :');
+            
+            if (!nouveauNom || nouveauNom.trim() === '') {
+                alert('Nom invalide !');
+                return;
+            }
+            
+            const nomTrim = nouveauNom.trim();
+            const currentProfile = JSON.parse(localStorage.getItem('userProfile'));
+            const allProfiles = JSON.parse(localStorage.getItem('allProfiles') || '{}');
+            
+            // Trouver la clé du profil actuel
+            let currentKey = null;
+            for (let key in allProfiles) {
+                if (allProfiles[key].userId === currentProfile.userId) {
+                    currentKey = key;
+                    break;
+                }
+            }
+            
+            if (!currentKey) {
+                alert('Erreur: Profil non trouvé');
+                return;
+            }
+            
+            const ancienNom = currentProfile.nom;
+            
+            // Mettre à jour le nom dans le profil actuel
+            currentProfile.nom = nomTrim;
+            
+            // Mettre à jour dans allProfiles
+            allProfiles[currentKey].nom = nomTrim;
+            
+            // Mettre à jour le nom dans la liste d'amis de tous les autres utilisateurs
+            for (let key in allProfiles) {
+                if (allProfiles[key].amis) {
+                    allProfiles[key].amis = allProfiles[key].amis.map(ami => {
+                        if (ami.id === currentProfile.userId) {
+                            return { ...ami, nom: nomTrim };
+                        }
+                        return ami;
+                    });
+                }
+            }
+            
+            // Sauvegarder
+            localStorage.setItem('userProfile', JSON.stringify(currentProfile));
+            localStorage.setItem('allProfiles', JSON.stringify(allProfiles));
+            
+            // Mettre à jour l'affichage
+            document.getElementById('nomAffiche').textContent = '👤 ' + nomTrim;
+            
+            alert('Nom changé de "' + ancienNom + '" à "' + nomTrim + '" !');
+        }
+        
+        function supprimerToutesLesDonnees() {
+            if (confirm('⚠️ ATTENTION ! Voulez-vous supprimer TOUS les comptes et données ? Cette action est irréversible !')) {
+                if (confirm('Êtes-vous VRAIMENT sûr ? Tous les comptes seront supprimés !')) {
+                    localStorage.removeItem('userProfile');
+                    localStorage.removeItem('allProfiles');
+                    userId = null;
+                    
+                    // Réafficher les boutons de connexion
+                    document.getElementById('nomAffiche').style.display = 'none';
+                    document.getElementById('btnNom').style.display = 'block';
+                    document.getElementById('btnConnexion').style.display = 'block';
+                    document.getElementById('btnConversations').style.display = 'none';
+                    
+                    alert('✅ Toutes les données ont été supprimées !');
+                    location.reload();
+                }
+            }
+        }
+        
+        function afficherConversations() {
+            const nomAffiche = document.getElementById('nomAffiche').textContent;
+            
+            if (!nomAffiche) {
+                alert('Veuillez mettre votre nom !');
+                return;
+            }
+            
+            const currentProfile = JSON.parse(localStorage.getItem('userProfile'));
+            
+            if (!currentProfile) {
+                alert('Erreur: Profil non trouvé. Veuillez vous reconnecter.');
+                return;
+            }
+            
+            const amisList = document.getElementById('amisList');
+            
+            // Vérifier les amis et filtrer ceux qui existent
+            const amisValides = [];
+            if (currentProfile.amis && currentProfile.amis.length > 0) {
+                currentProfile.amis.forEach(ami => {
+                    // Vérifier que l'ami n'est pas soi-même
+                    if (ami.id !== currentProfile.userId && ami.nom !== currentProfile.nom) {
+                        amisValides.push(ami);
+                    }
+                });
+            }
+            
+            if (amisValides.length === 0) {
+                amisList.innerHTML = '<p style="text-align: center; color: #999;">Vous n\'avez pas encore d\'amis. Recherchez des personnes à ajouter !</p>';
+            } else {
+                amisList.innerHTML = '';
+                amisValides.forEach((ami, index) => {
+                    const amiItem = document.createElement('div');
+                    amiItem.className = 'ami-item';
+                    
+                    const initiale = ami.nom.charAt(0).toUpperCase();
+                    const surnomAffiche = ami.surnom || ami.nom;
+                    
+                    amiItem.innerHTML = `
+                        <div class="ami-info">
+                            <div class="ami-avatar">${initiale}</div>
+                            <strong>${surnomAffiche}</strong>
+                        </div>
+                        <div class="ami-actions">
+                            <button class="btn-renommer" onclick="renommerAmi(${index}, '${ami.nom}', '${ami.surnom || ''}')">
+                                ✏️ Renommer
+                            </button>
+                            <button class="btn-supprimer-ami" onclick="supprimerAmi(${index}, '${surnomAffiche}')">
+                                🗑️ Supprimer
+                            </button>
+                        </div>
+                    `;
+                    
+                    amisList.appendChild(amiItem);
+                });
+            }
+            
+            document.getElementById('conversationsModal').style.display = 'flex';
+        }
+        
+        function renommerAmi(amiIndex, nomOriginal, surnomActuel) {
+            const nouveauSurnom = prompt('Entrez un nouveau surnom pour ' + nomOriginal + ':', surnomActuel || nomOriginal);
+            
+            if (nouveauSurnom !== null && nouveauSurnom.trim() !== '') {
+                const currentProfile = JSON.parse(localStorage.getItem('userProfile'));
+                const allProfiles = JSON.parse(localStorage.getItem('allProfiles') || '{}');
+                
+                // Filtrer les amis valides
+                const amisValides = currentProfile.amis.filter(ami => 
+                    ami.id !== currentProfile.userId && ami.nom !== currentProfile.nom
+                );
+                
+                if (amisValides[amiIndex]) {
+                    amisValides[amiIndex].surnom = nouveauSurnom.trim();
+                }
+                
+                // Mettre à jour avec les amis filtrés
+                currentProfile.amis = amisValides;
+                
+                // Sauvegarder dans allProfiles
+                for (let key in allProfiles) {
+                    if (allProfiles[key].userId === currentProfile.userId) {
+                        allProfiles[key].amis = currentProfile.amis;
+                        break;
+                    }
+                }
+                
+                localStorage.setItem('userProfile', JSON.stringify(currentProfile));
+                localStorage.setItem('allProfiles', JSON.stringify(allProfiles));
+                
+                alert('Surnom changé avec succès !');
+                afficherConversations(); // Rafraîchir la liste
+            }
+        }
+        
+        function supprimerAmi(amiIndex, nomAmi) {
+            if (confirm('Voulez-vous vraiment supprimer ' + nomAmi + ' de vos amis ?')) {
+                const currentProfile = JSON.parse(localStorage.getItem('userProfile'));
+                const allProfiles = JSON.parse(localStorage.getItem('allProfiles') || '{}');
+                
+                // Filtrer les amis valides
+                const amisValides = currentProfile.amis.filter(ami => 
+                    ami.id !== currentProfile.userId && ami.nom !== currentProfile.nom
+                );
+                
+                // Supprimer l'ami
+                amisValides.splice(amiIndex, 1);
+                currentProfile.amis = amisValides;
+                
+                // Sauvegarder dans allProfiles
+                for (let key in allProfiles) {
+                    if (allProfiles[key].userId === currentProfile.userId) {
+                        allProfiles[key].amis = currentProfile.amis;
+                        break;
+                    }
+                }
+                
+                localStorage.setItem('userProfile', JSON.stringify(currentProfile));
+                localStorage.setItem('allProfiles', JSON.stringify(allProfiles));
+                
+                alert(nomAmi + ' a été supprimé de vos amis');
+                afficherConversations(); // Rafraîchir la liste
+            }
+        }
+        
+        function fermerConversations() {
+            document.getElementById('conversationsModal').style.display = 'none';
+        }
+        
+        function afficherOptions() {
+            const options = document.getElementById('optionsChercher');
+            const nomAffiche = document.getElementById('nomAffiche').textContent;
+            
+            if (!nomAffiche) {
+                alert('Veuillez mettre votre nom !');
+                return;
+            }
+            
+            if (options.style.display === 'none' || options.style.display === '') {
+                options.style.display = 'flex';
+            } else {
+                options.style.display = 'none';
+            }
+        }
+        
+        function afficherRecherchePseudo() {
+            const nomAffiche = document.getElementById('nomAffiche').textContent;
+            
+            if (!nomAffiche) {
+                alert('Veuillez mettre votre nom !');
+                return;
+            }
+            
+            document.getElementById('searchModal').style.display = 'flex';
+            document.getElementById('inputSearch').focus();
+            document.getElementById('searchResults').innerHTML = '';
+            
+            // Cacher les options
+            document.getElementById('optionsChercher').style.display = 'none';
+        }
+        
+        function fermerRecherche() {
+            document.getElementById('searchModal').style.display = 'none';
+            document.getElementById('inputSearch').value = '';
+            document.getElementById('searchResults').innerHTML = '';
+        }
+        
+        function rechercherAmi() {
+            const searchTerm = document.getElementById('inputSearch').value.trim();
+            const resultsDiv = document.getElementById('searchResults');
+            
+            if (!searchTerm) {
+                alert('Veuillez entrer un pseudo !');
+                return;
+            }
+            
+            // Récupérer tous les profils
+            const allProfiles = JSON.parse(localStorage.getItem('allProfiles') || '{}');
+            const currentProfile = JSON.parse(localStorage.getItem('userProfile'));
+            
+            if (!currentProfile || !currentProfile.nom) {
+                alert('Erreur: Profil non trouvé. Veuillez vous reconnecter.');
+                fermerRecherche();
+                return;
+            }
+            
+            const currentNom = currentProfile.nom;
+            
+            // Rechercher les profils correspondants
+            const results = [];
+            for (let key in allProfiles) {
+                const profile = allProfiles[key];
+                if (profile.nom.toLowerCase().includes(searchTerm.toLowerCase()) && 
+                    profile.nom !== currentNom) {
+                    results.push(profile);
+                }
+            }
+            
+            // Afficher les résultats
+            if (results.length === 0) {
+                resultsDiv.innerHTML = '<p style="text-align: center; color: #999;">Aucun résultat trouvé</p>';
+            } else {
+                resultsDiv.innerHTML = '';
+                results.forEach(profile => {
+                    const resultItem = document.createElement('div');
+                    resultItem.className = 'result-item';
+                    resultItem.innerHTML = `
+                        <span><strong>${profile.nom}</strong></span>
+                        <button class="btn-ajouter" onclick="ajouterAmi('${profile.userId}', '${profile.nom}')">
+                            Ajouter
+                        </button>
+                    `;
+                    resultsDiv.appendChild(resultItem);
+                });
+            }
+        }
+        
+        function ajouterAmi(friendId, friendNom) {
+            const currentProfile = JSON.parse(localStorage.getItem('userProfile'));
+            
+            // Vérifier si déjà ami
+            if (currentProfile.amis && currentProfile.amis.some(ami => ami.id === friendId)) {
+                alert(friendNom + ' est déjà dans vos amis !');
+                return;
+            }
+            
+            // Envoyer une invitation
+            const allProfiles = JSON.parse(localStorage.getItem('allProfiles') || '{}');
+            
+            // Trouver le profil de l'ami et lui envoyer l'invitation
+            for (let key in allProfiles) {
+                if (allProfiles[key].userId === friendId) {
+                    if (!allProfiles[key].invitations) {
+                        allProfiles[key].invitations = [];
+                    }
+                    
+                    // Vérifier si l'invitation existe déjà
+                    const invitationExiste = allProfiles[key].invitations.some(inv => inv.senderId === currentProfile.userId);
+                    if (invitationExiste) {
+                        alert('Invitation déjà envoyée !');
+                        return;
+                    }
+                    
+                    // Ajouter l'invitation
+                    allProfiles[key].invitations.push({
+                        senderId: currentProfile.userId,
+                        senderNom: currentProfile.nom,
+                        date: new Date().toISOString()
+                    });
+                    
+                    localStorage.setItem('allProfiles', JSON.stringify(allProfiles));
+                    alert('Invitation envoyée à ' + friendNom + ' !');
+                    return;
+                }
+            }
+        }
+        
+        function mettreAJourBadgeInvitations() {
+            const currentProfile = JSON.parse(localStorage.getItem('userProfile'));
+            if (!currentProfile) return;
+            
+            // Récupérer les invitations depuis allProfiles
+            const allProfiles = JSON.parse(localStorage.getItem('allProfiles') || '{}');
+            let invitations = [];
+            
+            for (let key in allProfiles) {
+                if (allProfiles[key].userId === currentProfile.userId) {
+                    invitations = allProfiles[key].invitations || [];
+                    break;
+                }
+            }
+            
+            const badge = document.getElementById('badgeInvitations');
+            if (invitations.length > 0) {
+                badge.textContent = invitations.length;
+                badge.style.display = 'block';
+            } else {
+                badge.style.display = 'none';
+            }
+        }
+        
+        function afficherInvitations() {
+            const nomAffiche = document.getElementById('nomAffiche').textContent;
+            
+            if (!nomAffiche) {
+                alert('Veuillez mettre votre nom !');
+                return;
+            }
+            
+            const currentProfile = JSON.parse(localStorage.getItem('userProfile'));
+            const allProfiles = JSON.parse(localStorage.getItem('allProfiles') || '{}');
+            
+            // Récupérer les invitations
+            let invitations = [];
+            for (let key in allProfiles) {
+                if (allProfiles[key].userId === currentProfile.userId) {
+                    invitations = allProfiles[key].invitations || [];
+                    break;
+                }
+            }
+            
+            const invitationsList = document.getElementById('invitationsList');
+            
+            if (invitations.length === 0) {
+                invitationsList.innerHTML = '<p style="text-align: center; color: #999;">Aucune invitation</p>';
+            } else {
+                invitationsList.innerHTML = '';
+                invitations.forEach((invitation, index) => {
+                    const invitationItem = document.createElement('div');
+                    invitationItem.className = 'invitation-item';
+                    invitationItem.innerHTML = `
+                        <p><strong>${invitation.senderNom}</strong> veut vous ajouter en ami</p>
+                        <div class="invitation-buttons">
+                            <button class="btn-accepter" onclick="accepterInvitation('${invitation.senderId}', '${invitation.senderNom}', ${index})">
+                                Accepter
+                            </button>
+                            <button class="btn-refuser" onclick="refuserInvitation(${index})">
+                                Refuser
+                            </button>
+                        </div>
+                    `;
+                    invitationsList.appendChild(invitationItem);
+                });
+            }
+            
+            document.getElementById('invitationsModal').style.display = 'flex';
+        }
+        
+        function fermerInvitations() {
+            document.getElementById('invitationsModal').style.display = 'none';
+        }
+        
+        function accepterInvitation(senderId, senderNom, index) {
+            const allProfiles = JSON.parse(localStorage.getItem('allProfiles') || '{}');
+            let currentProfile = JSON.parse(localStorage.getItem('userProfile'));
+            
+            // Trouver la clé du profil actuel dans allProfiles
+            let currentKey = null;
+            for (let key in allProfiles) {
+                if (allProfiles[key].userId === currentProfile.userId) {
+                    currentKey = key;
+                    break;
+                }
+            }
+            
+            // Ajouter l'ami avec son ID et nom (vérifier qu'il n'est pas déjà présent)
+            if (!currentProfile.amis) {
+                currentProfile.amis = [];
+            }
+            
+            const amiExiste = currentProfile.amis.some(ami => ami.id === senderId);
+            if (!amiExiste) {
+                currentProfile.amis.push({
+                    id: senderId,
+                    nom: senderNom
+                });
+            }
+            
+            // Ajouter aussi dans l'autre sens (dans le profil de l'expéditeur)
+            for (let key in allProfiles) {
+                if (allProfiles[key].userId === senderId) {
+                    if (!allProfiles[key].amis) {
+                        allProfiles[key].amis = [];
+                    }
+                    const amiExisteDansAutreSens = allProfiles[key].amis.some(ami => ami.id === currentProfile.userId);
+                    if (!amiExisteDansAutreSens) {
+                        allProfiles[key].amis.push({
+                            id: currentProfile.userId,
+                            nom: currentProfile.nom
+                        });
+                    }
+                }
+            }
+            
+            // Supprimer l'invitation du profil actuel
+            if (currentKey && allProfiles[currentKey].invitations) {
+                allProfiles[currentKey].invitations.splice(index, 1);
+                currentProfile.invitations = allProfiles[currentKey].invitations;
+            }
+            
+            // Mettre à jour allProfiles avec les amis du profil actuel
+            if (currentKey) {
+                allProfiles[currentKey].amis = currentProfile.amis;
+            }
+            
+            // Sauvegarder
+            localStorage.setItem('userProfile', JSON.stringify(currentProfile));
+            localStorage.setItem('allProfiles', JSON.stringify(allProfiles));
+            
+            alert(senderNom + ' a été ajouté à vos amis !');
+            mettreAJourBadgeInvitations();
+            afficherInvitations(); // Rafraîchir la liste
+        }
+        
+        function refuserInvitation(index) {
+            const currentProfile = JSON.parse(localStorage.getItem('userProfile'));
+            const allProfiles = JSON.parse(localStorage.getItem('allProfiles') || '{}');
+            
+            // Supprimer l'invitation
+            for (let key in allProfiles) {
+                if (allProfiles[key].userId === currentProfile.userId) {
+                    allProfiles[key].invitations.splice(index, 1);
+                    break;
+                }
+            }
+            
+            localStorage.setItem('allProfiles', JSON.stringify(allProfiles));
+            
+            alert('Invitation refusée');
+            mettreAJourBadgeInvitations();
+            afficherInvitations(); // Rafraîchir la liste
+        }
+        
+        function afficherQRCode() {
+            const nomAffiche = document.getElementById('nomAffiche').textContent;
+            
+            if (!nomAffiche) {
+                alert('Veuillez mettre votre nom !');
+                return;
+            }
+            
+            const modal = document.getElementById('qrcodeModal');
+            modal.style.display = 'flex';
+            
+            // Toujours régénérer le QR code pour éviter les bugs
+            const container = document.getElementById('qrcodeContainer');
+            container.innerHTML = ''; // Vider le conteneur
+            
+            // Récupérer le profil actuel
+            const currentProfile = JSON.parse(localStorage.getItem('userProfile'));
+            
+            if (!currentProfile || !currentProfile.nom) {
+                alert('Erreur: Profil non trouvé. Veuillez vous reconnecter.');
+                fermerQRCode();
+                return;
+            }
+            
+            const nomPropre = currentProfile.nom;
+            
+            // Créer les données du QR code avec l'ID unique et le nom
+            const qrData = JSON.stringify({
+                id: userId || currentProfile.userId,
+                nom: nomPropre,
+                type: 'chat-ami'
+            });
+            
+            // Générer le QR code
+            new QRCode(container, {
+                text: qrData,
+                width: 256,
+                height: 256,
+                colorDark: "#ff0000",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.H
+            });
+            
+            // Afficher les infos utilisateur
+            document.getElementById('userInfo').textContent = nomPropre;
+        }
+        
+        function fermerQRCode() {
+            document.getElementById('qrcodeModal').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
