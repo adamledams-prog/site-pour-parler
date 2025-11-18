@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chat</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background-color: red;
+            font-family: Arial, sans-serif;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .chat-header {
+            background-color: white;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .btn-retour {
+            background-color: red;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 16px;
+        }
+        
+        .btn-retour:hover {
+            background-color: #cc0000;
+        }
+        
+        .ami-nom {
+            color: red;
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        .chat-container {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .message {
+            max-width: 60%;
+            padding: 15px;
+            border-radius: 15px;
+            word-wrap: break-word;
+        }
+        
+        .message-moi {
+            align-self: flex-end;
+            background-color: white;
+            color: red;
+            font-weight: bold;
+        }
+        
+        .message-autre {
+            align-self: flex-start;
+            background-color: rgba(255, 255, 255, 0.9);
+            color: #333;
+        }
+        
+        .message-info {
+            font-size: 12px;
+            margin-top: 5px;
+            opacity: 0.7;
+        }
+        
+        .chat-input-container {
+            background-color: white;
+            padding: 20px;
+            display: flex;
+            gap: 10px;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.3);
+        }
+        
+        .input-message {
+            flex: 1;
+            padding: 15px;
+            font-size: 16px;
+            border: 3px solid red;
+            border-radius: 10px;
+            outline: none;
+        }
+        
+        .input-message:focus {
+            border-color: #cc0000;
+        }
+        
+        .btn-envoyer {
+            background-color: red;
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 16px;
+        }
+        
+        .btn-envoyer:hover {
+            background-color: #cc0000;
+        }
+        
+        .btn-envoyer:active {
+            transform: scale(0.95);
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-header">
+        <div class="header-left">
+            <button class="btn-retour" onclick="retourAccueil()">← Retour</button>
+            <div class="ami-nom" id="amiNom">Ami</div>
+        </div>
+    </div>
+    
+    <div class="chat-container" id="chatContainer">
+        <!-- Les messages apparaîtront ici -->
+    </div>
+    
+    <div class="chat-input-container">
+        <input type="text" class="input-message" id="inputMessage" placeholder="Tapez votre message..." onkeypress="handleKeyPress(event)">
+        <button class="btn-envoyer" onclick="envoyerMessage()">Envoyer</button>
+    </div>
+    
+    <script>
+        let chatActuel = null;
+        let messages = [];
+        
+        window.onload = function() {
+            // Récupérer les informations du chat
+            const chatData = localStorage.getItem('chatActuel');
+            
+            if (!chatData) {
+                alert('Erreur: Aucun chat sélectionné');
+                window.location.href = 'index.html';
+                return;
+            }
+            
+            chatActuel = JSON.parse(chatData);
+            document.getElementById('amiNom').textContent = chatActuel.nomAmi;
+            
+            // Charger les messages
+            chargerMessages();
+        };
+        
+        function chargerMessages() {
+            const currentProfile = JSON.parse(localStorage.getItem('userProfile'));
+            if (!currentProfile) return;
+            
+            // Créer une clé unique pour cette conversation
+            const conversationKey = `chat_${currentProfile.userId}_${chatActuel.amiId}`;
+            const messagesData = localStorage.getItem(conversationKey);
+            
+            if (messagesData) {
+                messages = JSON.parse(messagesData);
+                afficherMessages();
+            }
+        }
+        
+        function afficherMessages() {
+            const container = document.getElementById('chatContainer');
+            container.innerHTML = '';
+            
+            const currentProfile = JSON.parse(localStorage.getItem('userProfile'));
+            
+            messages.forEach(msg => {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = msg.expediteurId === currentProfile.userId ? 'message message-moi' : 'message message-autre';
+                
+                const date = new Date(msg.timestamp);
+                const heureFormatee = date.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+                
+                messageDiv.innerHTML = `
+                    <div>${msg.texte}</div>
+                    <div class="message-info">${heureFormatee}</div>
+                `;
+                
+                container.appendChild(messageDiv);
+            });
+            
+            // Scroll vers le bas
+            container.scrollTop = container.scrollHeight;
+        }
+        
+        function envoyerMessage() {
+            const input = document.getElementById('inputMessage');
+            const texte = input.value.trim();
+            
+            if (texte === '') return;
+            
+            const currentProfile = JSON.parse(localStorage.getItem('userProfile'));
+            if (!currentProfile) return;
+            
+            // Créer le message
+            const message = {
+                expediteurId: currentProfile.userId,
+                destinataireId: chatActuel.amiId,
+                texte: texte,
+                timestamp: new Date().toISOString()
+            };
+            
+            messages.push(message);
+            
+            // Sauvegarder les messages
+            const conversationKey = `chat_${currentProfile.userId}_${chatActuel.amiId}`;
+            localStorage.setItem(conversationKey, JSON.stringify(messages));
+            
+            // Sauvegarder aussi dans la conversation inverse pour l'autre utilisateur
+            const conversationKeyInverse = `chat_${chatActuel.amiId}_${currentProfile.userId}`;
+            localStorage.setItem(conversationKeyInverse, JSON.stringify(messages));
+            
+            // Afficher le message
+            afficherMessages();
+            
+            // Vider l'input
+            input.value = '';
+            input.focus();
+        }
+        
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                envoyerMessage();
+            }
+        }
+        
+        function retourAccueil() {
+            localStorage.removeItem('chatActuel');
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+</html>

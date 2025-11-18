@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Choisir mon Avatar</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background-color: red;
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .header {
+            width: 100%;
+            max-width: 800px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        
+        .btn-retour {
+            background-color: white;
+            color: red;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 16px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-retour:hover {
+            background-color: #f0f0f0;
+            transform: scale(1.05);
+        }
+        
+        .user-info {
+            background-color: white;
+            color: red;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+        
+        .container {
+            background-color: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            max-width: 800px;
+            width: 100%;
+        }
+        
+        h1 {
+            color: red;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 32px;
+        }
+        
+        .avatar-preview {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+        
+        .avatar-current {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background-color: red;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 80px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .avatar-current.emoji {
+            font-size: 100px;
+        }
+        
+        .avatar-label {
+            color: red;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        
+        .section-title {
+            color: red;
+            font-size: 24px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: bold;
+        }
+        
+        .avatar-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 15px;
+            margin-bottom: 40px;
+        }
+        
+        .avatar-option {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background-color: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 4px solid transparent;
+        }
+        
+        .avatar-option:hover {
+            transform: scale(1.1);
+            border-color: red;
+            background-color: #ffe0e0;
+        }
+        
+        .avatar-option.selected {
+            border-color: red;
+            background-color: #ffcccc;
+            transform: scale(1.05);
+        }
+        
+        .color-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+            gap: 15px;
+            margin-bottom: 40px;
+        }
+        
+        .color-option {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 4px solid transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 40px;
+            font-weight: bold;
+        }
+        
+        .color-option:hover {
+            transform: scale(1.15);
+            border-color: white;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.4);
+        }
+        
+        .color-option.selected {
+            border-color: white;
+            transform: scale(1.1);
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.4);
+        }
+        
+        .btn-sauvegarder {
+            width: 100%;
+            background-color: red;
+            color: white;
+            padding: 20px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-sauvegarder:hover {
+            background-color: #cc0000;
+            transform: scale(1.02);
+        }
+        
+        .btn-sauvegarder:active {
+            transform: scale(0.98);
+        }
+        
+        .separator {
+            height: 2px;
+            background-color: #ffcccc;
+            margin: 30px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <button class="btn-retour" onclick="retourAccueil()">← Retour</button>
+        <div class="user-info" id="userName">Mon Profil</div>
+    </div>
+    
+    <div class="container">
+        <h1>🎨 Personnalise ton Avatar</h1>
+        
+        <div class="avatar-preview">
+            <div class="avatar-current" id="avatarPreview">A</div>
+            <div class="avatar-label">Mon Avatar Actuel</div>
+        </div>
+        
+        <div class="separator"></div>
+        
+        <div class="section-title">😀 Choisir un Emoji</div>
+        <div class="avatar-grid" id="emojiGrid"></div>
+        
+        <div class="separator"></div>
+        
+        <div class="section-title">🎨 Ou Choisir une Couleur avec ton Initiale</div>
+        <div class="color-grid" id="colorGrid"></div>
+        
+        <button class="btn-sauvegarder" onclick="sauvegarderAvatar()">💾 Sauvegarder mon Avatar</button>
+    </div>
+    
+    <script>
+        let currentProfile = null;
+        let selectedType = 'color'; // 'emoji' ou 'color'
+        let selectedEmoji = null;
+        let selectedColor = null;
+        
+        const emojis = [
+            '😀', '😃', '😄', '😁', '😆', '😅', '🤣', '😂',
+            '😊', '😇', '🙂', '🙃', '😉', '😌', '😍', '🥰',
+            '😘', '😗', '😙', '😚', '🤗', '🤩', '🤔', '🤨',
+            '😐', '😑', '😶', '🙄', '😏', '😣', '😥', '😮',
+            '🤐', '😯', '😪', '😫', '🥱', '😴', '😌', '😛',
+            '😜', '😝', '🤤', '😒', '😓', '😔', '😕', '😖',
+            '🐶', '🐱', '🐭', '🐹', '🐰', '🦊', '🐻', '🐼',
+            '🐨', '🐯', '🦁', '🐮', '🐷', '🐸', '🐵', '🐔',
+            '🦄', '🐝', '🐛', '🦋', '🐌', '🐞', '🐢', '🐍',
+            '⚽', '🏀', '🏈', '⚾', '🎾', '🏐', '🏉', '🎱',
+            '🎮', '🎯', '🎲', '🎰', '🎨', '🎭', '🎪', '🎬',
+            '🎸', '🎹', '🎺', '🎻', '🥁', '🎧', '🎤', '🎵',
+            '🚗', '🚕', '🚙', '🚌', '🚎', '🏎️', '🚓', '🚑',
+            '🚒', '🚐', '🚚', '🚛', '🚜', '🛵', '🏍️', '🚲',
+            '✈️', '🚁', '🛸', '🚀', '🛰️', '💺', '⛵', '🚤',
+            '⭐', '🌟', '✨', '💫', '☀️', '🌙', '⚡', '🔥',
+            '💧', '🌈', '☁️', '⛅', '🌤️', '⛈️', '🌩️', '❄️',
+            '🍎', '🍊', '🍋', '🍌', '🍉', '🍇', '🍓', '🍒',
+            '🍑', '🍍', '🥝', '🥑', '🍆', '🥕', '🌽', '🥒'
+        ];
+        
+        const colors = [
+            { color: '#FF0000', name: 'Rouge' },
+            { color: '#FF5733', name: 'Orange Rouge' },
+            { color: '#FF8C00', name: 'Orange' },
+            { color: '#FFD700', name: 'Or' },
+            { color: '#FFFF00', name: 'Jaune' },
+            { color: '#00FF00', name: 'Vert Clair' },
+            { color: '#008000', name: 'Vert' },
+            { color: '#00CED1', name: 'Turquoise' },
+            { color: '#0000FF', name: 'Bleu' },
+            { color: '#4169E1', name: 'Bleu Royal' },
+            { color: '#8A2BE2', name: 'Violet' },
+            { color: '#9400D3', name: 'Violet Foncé' },
+            { color: '#FF1493', name: 'Rose' },
+            { color: '#C71585', name: 'Rose Foncé' },
+            { color: '#8B4513', name: 'Marron' },
+            { color: '#000000', name: 'Noir' },
+            { color: '#808080', name: 'Gris' },
+            { color: '#FFFFFF', name: 'Blanc' }
+        ];
+        
+        window.onload = function() {
+            const savedData = localStorage.getItem('userProfile');
+            if (!savedData) {
+                alert('Erreur: Profil non trouvé');
+                window.location.href = 'index.html';
+                return;
+            }
+            
+            currentProfile = JSON.parse(savedData);
+            document.getElementById('userName').textContent = currentProfile.nom;
+            
+            // Charger l'avatar actuel
+            if (currentProfile.avatar) {
+                selectedType = currentProfile.avatar.type;
+                if (selectedType === 'emoji') {
+                    selectedEmoji = currentProfile.avatar.value;
+                } else {
+                    selectedColor = currentProfile.avatar.value;
+                }
+            } else {
+                // Par défaut: première lettre du nom avec couleur rouge
+                selectedType = 'color';
+                selectedColor = '#FF0000';
+            }
+            
+            afficherPreview();
+            genererEmojis();
+            genererCouleurs();
+        };
+        
+        function afficherPreview() {
+            const preview = document.getElementById('avatarPreview');
+            
+            if (selectedType === 'emoji' && selectedEmoji) {
+                preview.textContent = selectedEmoji;
+                preview.className = 'avatar-current emoji';
+                preview.style.backgroundColor = 'red';
+            } else {
+                const initiale = currentProfile.nom.charAt(0).toUpperCase();
+                preview.textContent = initiale;
+                preview.className = 'avatar-current';
+                preview.style.backgroundColor = selectedColor || '#FF0000';
+            }
+        }
+        
+        function genererEmojis() {
+            const grid = document.getElementById('emojiGrid');
+            
+            emojis.forEach(emoji => {
+                const option = document.createElement('div');
+                option.className = 'avatar-option';
+                option.textContent = emoji;
+                
+                if (selectedType === 'emoji' && selectedEmoji === emoji) {
+                    option.classList.add('selected');
+                }
+                
+                option.onclick = function() {
+                    selectedType = 'emoji';
+                    selectedEmoji = emoji;
+                    selectedColor = null;
+                    
+                    // Retirer la sélection des couleurs
+                    document.querySelectorAll('.color-option').forEach(c => c.classList.remove('selected'));
+                    
+                    // Mettre à jour la sélection des emojis
+                    document.querySelectorAll('.avatar-option').forEach(e => e.classList.remove('selected'));
+                    option.classList.add('selected');
+                    
+                    afficherPreview();
+                };
+                
+                grid.appendChild(option);
+            });
+        }
+        
+        function genererCouleurs() {
+            const grid = document.getElementById('colorGrid');
+            const initiale = currentProfile.nom.charAt(0).toUpperCase();
+            
+            colors.forEach(colorObj => {
+                const option = document.createElement('div');
+                option.className = 'color-option';
+                option.style.backgroundColor = colorObj.color;
+                option.textContent = initiale;
+                option.title = colorObj.name;
+                
+                // Ajuster la couleur du texte pour les couleurs claires
+                if (colorObj.color === '#FFFF00' || colorObj.color === '#FFD700' || colorObj.color === '#FFFFFF') {
+                    option.style.color = '#333';
+                }
+                
+                if (selectedType === 'color' && selectedColor === colorObj.color) {
+                    option.classList.add('selected');
+                }
+                
+                option.onclick = function() {
+                    selectedType = 'color';
+                    selectedColor = colorObj.color;
+                    selectedEmoji = null;
+                    
+                    // Retirer la sélection des emojis
+                    document.querySelectorAll('.avatar-option').forEach(e => e.classList.remove('selected'));
+                    
+                    // Mettre à jour la sélection des couleurs
+                    document.querySelectorAll('.color-option').forEach(c => c.classList.remove('selected'));
+                    option.classList.add('selected');
+                    
+                    afficherPreview();
+                };
+                
+                grid.appendChild(option);
+            });
+        }
+        
+        function sauvegarderAvatar() {
+            // Créer l'objet avatar
+            const avatar = {
+                type: selectedType,
+                value: selectedType === 'emoji' ? selectedEmoji : selectedColor
+            };
+            
+            // Mettre à jour le profil
+            currentProfile.avatar = avatar;
+            
+            // Sauvegarder dans localStorage
+            localStorage.setItem('userProfile', JSON.stringify(currentProfile));
+            
+            // Mettre à jour dans allProfiles
+            const allProfiles = JSON.parse(localStorage.getItem('allProfiles') || '{}');
+            for (let key in allProfiles) {
+                if (allProfiles[key].userId === currentProfile.userId) {
+                    allProfiles[key].avatar = avatar;
+                    break;
+                }
+            }
+            localStorage.setItem('allProfiles', JSON.stringify(allProfiles));
+            
+            alert('✅ Avatar sauvegardé avec succès !');
+            window.location.href = 'index.html';
+        }
+        
+        function retourAccueil() {
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+</html>

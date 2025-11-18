@@ -160,10 +160,31 @@
             border-radius: 10px;
             box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
             cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
         }
         
         .nom-affiche:hover {
             background-color: #f0f0f0;
+            transform: scale(1.05);
+        }
+        
+        .avatar-mini {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: red;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        .avatar-mini.emoji {
+            font-size: 30px;
         }
         
         .btn-connexion {
@@ -395,12 +416,24 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            cursor: pointer;
             transition: background-color 0.2s;
         }
         
         .ami-item:hover {
             background-color: #e9ecef;
+        }
+        
+        .ami-clickable {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+        
+        .ami-clickable:hover {
+            opacity: 0.8;
         }
         
         .ami-actions {
@@ -555,7 +588,7 @@
         <input type="password" id="inputMdp" class="input-mdp" placeholder="Mot de passe...">
         <button class="btn-enregistrer" id="btnEnregistrer" onclick="enregistrerNom()">Enregistrer</button>
         <button class="btn-connexion" id="btnConnexion" onclick="afficherConnexion()">J'ai déjà un compte</button>
-        <div class="nom-affiche" id="nomAffiche"></div>
+        <div class="nom-affiche" id="nomAffiche" onclick="ouvrirPageAvatar()" style="cursor: pointer;"></div>
         <button class="btn-renommer" id="btnRenommer" onclick="renommerProfil()">✏️ Renommer</button>
         <button class="btn-renommer" id="btnDeconnexion" onclick="deconnecter()" style="background-color: #dc3545; color: white;">🚪 Déconnexion</button>
     </div>
@@ -745,8 +778,24 @@
             
             // Afficher le nom et les boutons
             const nomAffiche = document.getElementById('nomAffiche');
-            nomAffiche.textContent = '👤 ' + nom;
-            nomAffiche.style.display = 'block';
+            const currentProfile = JSON.parse(localStorage.getItem('userProfile'));
+            
+            // Créer l'avatar miniature
+            let avatarHTML = '';
+            if (currentProfile && currentProfile.avatar) {
+                if (currentProfile.avatar.type === 'emoji') {
+                    avatarHTML = `<div class="avatar-mini emoji" style="background-color: red;">${currentProfile.avatar.value}</div>`;
+                } else {
+                    const initiale = nom.charAt(0).toUpperCase();
+                    avatarHTML = `<div class="avatar-mini" style="background-color: ${currentProfile.avatar.value};">${initiale}</div>`;
+                }
+            } else {
+                const initiale = nom.charAt(0).toUpperCase();
+                avatarHTML = `<div class="avatar-mini">${initiale}</div>`;
+            }
+            
+            nomAffiche.innerHTML = avatarHTML + `<span>${nom}</span>`;
+            nomAffiche.style.display = 'flex';
             document.getElementById('btnRenommer').style.display = 'block';
             document.getElementById('btnDeconnexion').style.display = 'block';
             
@@ -896,9 +945,11 @@
                     const surnomAffiche = ami.surnom || ami.nom;
                     
                     amiItem.innerHTML = `
-                        <div class="ami-info">
-                            <div class="ami-avatar">${initiale}</div>
-                            <strong>${surnomAffiche}</strong>
+                        <div class="ami-clickable" onclick="ouvrirChat('${ami.id}', '${surnomAffiche}')">
+                            <div class="ami-info">
+                                <div class="ami-avatar">${initiale}</div>
+                                <strong>${surnomAffiche}</strong>
+                            </div>
                         </div>
                         <div class="ami-actions">
                             <button class="btn-renommer" onclick="renommerAmi(${index}, '${ami.nom}', '${ami.surnom || ''}')">
@@ -1315,6 +1366,22 @@
             
             // Afficher les infos utilisateur
             document.getElementById('userInfo').textContent = nomPropre;
+        }
+        
+        function ouvrirChat(amiId, nomAmi) {
+            // Sauvegarder les informations de l'ami pour la page de chat
+            localStorage.setItem('chatActuel', JSON.stringify({
+                amiId: amiId,
+                nomAmi: nomAmi
+            }));
+            
+            // Rediriger vers la page de chat
+            window.location.href = 'chat.html';
+        }
+        
+        function ouvrirPageAvatar() {
+            // Rediriger vers la page de sélection d'avatar
+            window.location.href = 'avatar.html';
         }
         
         function fermerQRCode() {
