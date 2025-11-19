@@ -129,6 +129,151 @@
         .btn-envoyer:active {
             transform: scale(0.95);
         }
+        
+        .btn-appeler {
+            background-color: #28a745;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-appeler:hover {
+            background-color: #218838;
+        }
+        
+        .btn-appeler.calling {
+            background-color: #dc3545;
+            animation: pulse 1s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .call-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.9);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .call-content {
+            background-color: white;
+            padding: 50px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+        
+        .call-avatar {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background-color: red;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 80px;
+            font-weight: bold;
+            margin: 0 auto 20px;
+            animation: ring 1s infinite;
+        }
+        
+        @keyframes ring {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            25% { transform: scale(1.1) rotate(-10deg); }
+            75% { transform: scale(1.1) rotate(10deg); }
+        }
+        
+        .call-name {
+            color: red;
+            font-size: 32px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .call-status {
+            color: #666;
+            font-size: 18px;
+            margin-bottom: 30px;
+        }
+        
+        .call-buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+        }
+        
+        .btn-accept {
+            background-color: #28a745;
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 30px;
+            width: 70px;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .btn-accept:hover {
+            background-color: #218838;
+        }
+        
+        .btn-decline {
+            background-color: #dc3545;
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 30px;
+            width: 70px;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .btn-decline:hover {
+            background-color: #c82333;
+        }
+        
+        .incoming-call {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background-color: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            z-index: 999;
+            display: none;
+            animation: slideIn 0.5s;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(400px); }
+            to { transform: translateX(0); }
+        }
     </style>
 </head>
 <body>
@@ -136,6 +281,35 @@
         <div class="header-left">
             <button class="btn-retour" onclick="retourAccueil()">← Retour</button>
             <div class="ami-nom" id="amiNom">Ami</div>
+        </div>
+        <button class="btn-appeler" id="btnAppeler" onclick="lancerAppel()">
+            <span id="callIcon">📞</span>
+            <span id="callText">Appeler</span>
+        </button>
+    </div>
+    
+    <!-- Modal d'appel sortant -->
+    <div class="call-modal" id="callModal">
+        <div class="call-content">
+            <div class="call-avatar" id="callAvatar">A</div>
+            <div class="call-name" id="callName">Ami</div>
+            <div class="call-status" id="callStatus">Appel en cours...</div>
+            <div class="call-buttons">
+                <button class="btn-decline" onclick="raccrocher()">📵</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal d'appel entrant -->
+    <div class="call-modal" id="incomingCallModal">
+        <div class="call-content">
+            <div class="call-avatar" id="incomingAvatar">A</div>
+            <div class="call-name" id="incomingName">Ami</div>
+            <div class="call-status">Appel entrant...</div>
+            <div class="call-buttons">
+                <button class="btn-accept" onclick="accepterAppel()">📞</button>
+                <button class="btn-decline" onclick="refuserAppel()">📵</button>
+            </div>
         </div>
     </div>
     
@@ -151,6 +325,8 @@
     <script>
         let chatActuel = null;
         let messages = [];
+        let ringtone = null;
+        let checkCallInterval = null;
         
         window.onload = function() {
             // Récupérer les informations du chat
@@ -164,9 +340,19 @@
             
             chatActuel = JSON.parse(chatData);
             document.getElementById('amiNom').textContent = chatActuel.nomAmi;
+            document.getElementById('callName').textContent = chatActuel.nomAmi;
+            document.getElementById('incomingName').textContent = chatActuel.nomAmi;
+            
+            // Initiale pour l'avatar
+            const initiale = chatActuel.nomAmi.charAt(0).toUpperCase();
+            document.getElementById('callAvatar').textContent = initiale;
+            document.getElementById('incomingAvatar').textContent = initiale;
             
             // Charger les messages
             chargerMessages();
+            
+            // Vérifier les appels entrants
+            verifierAppelsEntrants();
         };
         
         function chargerMessages() {
@@ -250,8 +436,184 @@
         }
         
         function retourAccueil() {
+            arreterSonnerie();
             localStorage.removeItem('chatActuel');
             window.location.href = 'index.html';
+        }
+        
+        function lancerAppel() {
+            const currentProfile = JSON.parse(localStorage.getItem('userProfile'));
+            if (!currentProfile) return;
+            
+            // Créer l'appel
+            const appel = {
+                appelant: currentProfile.userId,
+                appelantNom: currentProfile.nom,
+                destinataire: chatActuel.amiId,
+                timestamp: new Date().toISOString(),
+                statut: 'sonnerie'
+            };
+            
+            // Sauvegarder l'appel pour que l'autre personne le reçoive
+            const callKey = `call_${chatActuel.amiId}`;
+            localStorage.setItem(callKey, JSON.stringify(appel));
+            
+            // Afficher le modal d'appel
+            document.getElementById('callModal').style.display = 'flex';
+            document.getElementById('btnAppeler').classList.add('calling');
+            document.getElementById('callText').textContent = 'En appel...';
+            
+            // Jouer la sonnerie
+            jouerSonnerie();
+            
+            // Vérifier si l'appel est accepté ou refusé
+            checkCallInterval = setInterval(verifierStatutAppel, 500);
+        }
+        
+        function verifierStatutAppel() {
+            const currentProfile = JSON.parse(localStorage.getItem('userProfile'));
+            const callKey = `call_${chatActuel.amiId}`;
+            const appelData = localStorage.getItem(callKey);
+            
+            if (appelData) {
+                const appel = JSON.parse(appelData);
+                
+                if (appel.statut === 'accepte') {
+                    clearInterval(checkCallInterval);
+                    arreterSonnerie();
+                    document.getElementById('callStatus').textContent = '✅ Appel en cours...';
+                    setTimeout(() => {
+                        raccrocher();
+                        alert('Appel terminé !');
+                    }, 5000);
+                } else if (appel.statut === 'refuse') {
+                    clearInterval(checkCallInterval);
+                    arreterSonnerie();
+                    raccrocher();
+                    alert('Appel refusé');
+                }
+            }
+        }
+        
+        function raccrocher() {
+            const currentProfile = JSON.parse(localStorage.getItem('userProfile'));
+            const callKey = `call_${chatActuel.amiId}`;
+            
+            // Supprimer l'appel
+            localStorage.removeItem(callKey);
+            
+            // Fermer le modal
+            document.getElementById('callModal').style.display = 'none';
+            document.getElementById('btnAppeler').classList.remove('calling');
+            document.getElementById('callText').textContent = 'Appeler';
+            
+            // Arrêter la sonnerie
+            arreterSonnerie();
+            
+            // Arrêter la vérification
+            if (checkCallInterval) {
+                clearInterval(checkCallInterval);
+            }
+        }
+        
+        function verifierAppelsEntrants() {
+            setInterval(() => {
+                const currentProfile = JSON.parse(localStorage.getItem('userProfile'));
+                if (!currentProfile) return;
+                
+                const callKey = `call_${currentProfile.userId}`;
+                const appelData = localStorage.getItem(callKey);
+                
+                if (appelData) {
+                    const appel = JSON.parse(appelData);
+                    
+                    if (appel.statut === 'sonnerie' && appel.appelant === chatActuel.amiId) {
+                        // Afficher le modal d'appel entrant
+                        document.getElementById('incomingName').textContent = appel.appelantNom;
+                        document.getElementById('incomingCallModal').style.display = 'flex';
+                        jouerSonnerie();
+                    }
+                }
+            }, 1000);
+        }
+        
+        function accepterAppel() {
+            const currentProfile = JSON.parse(localStorage.getItem('userProfile'));
+            const callKey = `call_${currentProfile.userId}`;
+            const appelData = localStorage.getItem(callKey);
+            
+            if (appelData) {
+                const appel = JSON.parse(appelData);
+                appel.statut = 'accepte';
+                localStorage.setItem(callKey, JSON.stringify(appel));
+                
+                arreterSonnerie();
+                document.getElementById('incomingCallModal').style.display = 'none';
+                
+                // Simuler un appel de 5 secondes
+                alert('✅ Appel accepté ! Communication en cours...');
+                setTimeout(() => {
+                    localStorage.removeItem(callKey);
+                    alert('Appel terminé !');
+                }, 5000);
+            }
+        }
+        
+        function refuserAppel() {
+            const currentProfile = JSON.parse(localStorage.getItem('userProfile'));
+            const callKey = `call_${currentProfile.userId}`;
+            const appelData = localStorage.getItem(callKey);
+            
+            if (appelData) {
+                const appel = JSON.parse(appelData);
+                appel.statut = 'refuse';
+                localStorage.setItem(callKey, JSON.stringify(appel));
+                
+                arreterSonnerie();
+                document.getElementById('incomingCallModal').style.display = 'none';
+                
+                // Supprimer l'appel après un court délai
+                setTimeout(() => {
+                    localStorage.removeItem(callKey);
+                }, 1000);
+            }
+        }
+        
+        function jouerSonnerie() {
+            // Créer un contexte audio pour la sonnerie
+            if (!ringtone) {
+                try {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    const audioContext = new AudioContext();
+                    
+                    // Créer un oscillateur pour générer un son
+                    ringtone = setInterval(() => {
+                        const oscillator = audioContext.createOscillator();
+                        const gainNode = audioContext.createGain();
+                        
+                        oscillator.connect(gainNode);
+                        gainNode.connect(audioContext.destination);
+                        
+                        oscillator.frequency.value = 800;
+                        oscillator.type = 'sine';
+                        
+                        gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+                        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+                        
+                        oscillator.start(audioContext.currentTime);
+                        oscillator.stop(audioContext.currentTime + 0.5);
+                    }, 1000);
+                } catch (e) {
+                    console.log('Audio non supporté');
+                }
+            }
+        }
+        
+        function arreterSonnerie() {
+            if (ringtone) {
+                clearInterval(ringtone);
+                ringtone = null;
+            }
         }
     </script>
 </body>
